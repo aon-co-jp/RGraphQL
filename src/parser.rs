@@ -37,7 +37,10 @@ use crate::token::{Token, TokenKind};
 pub enum ParseError {
     Lex(LexError),
     /// 構文エラー(メッセージと入力オフセット)。
-    Syntax { message: String, position: usize },
+    Syntax {
+        message: String,
+        position: usize,
+    },
 }
 
 impl std::fmt::Display for ParseError {
@@ -60,13 +63,18 @@ impl From<LexError> for ParseError {
 }
 
 struct Parser {
+    subscriptions: bool,
     tokens: Vec<Token>,
     pos: usize,
 }
 
 impl Parser {
     fn new(tokens: Vec<Token>) -> Self {
-        Self { tokens, pos: 0 }
+        Self {
+            tokens,
+            pos: 0,
+            subscriptions: false,
+        }
     }
 
     fn peek(&self) -> &Token {
@@ -176,6 +184,7 @@ impl Parser {
         let operation = match op_name.as_str() {
             "query" => OperationType::Query,
             "mutation" => OperationType::Mutation,
+            "subscription" if self.subscriptions => OperationType::Subscription,
             "subscription" => {
                 return self.syntax(
                     "`subscription` 操作は現段階では未対応です(次段階で実装予定)".to_string(),
@@ -504,7 +513,15 @@ impl Parser {
 /// GraphQLクエリドキュメント文字列をパースしてASTを返す。
 pub fn parse(input: &str) -> Result<Document, ParseError> {
     let tokens = tokenize(input)?;
+    parse_document_tokens(tokens, false)
+}
+
+pub(crate) fn parse_document_tokens(
+    tokens: Vec<Token>,
+    subscriptions: bool,
+) -> Result<Document, ParseError> {
     let mut parser = Parser::new(tokens);
+    parser.subscriptions = subscriptions;
     parser.parse_document()
 }
 
@@ -567,17 +584,47 @@ mod tests {
         .unwrap();
         let f = as_field(&doc.operations[0].selection_set.selections[0]);
         assert_eq!(f.arguments.len(), 6);
-        assert_eq!(f.arguments[0], Argument { name: "id".into(), value: Value::Int(1000) });
-        assert_eq!(f.arguments[1], Argument { name: "height".into(), value: Value::Float(1.8) });
+        assert_eq!(
+            f.arguments[0],
+            Argument {
+                name: "id".into(),
+                value: Value::Int(1000)
+            }
+        );
+        assert_eq!(
+            f.arguments[1],
+            Argument {
+                name: "height".into(),
+                value: Value::Float(1.8)
+            }
+        );
         assert_eq!(
             f.arguments[2],
-            Argument { name: "name".into(), value: Value::String("Luke".into()) }
+            Argument {
+                name: "name".into(),
+                value: Value::String("Luke".into())
+            }
         );
-        assert_eq!(f.arguments[3], Argument { name: "active".into(), value: Value::Boolean(true) });
-        assert_eq!(f.arguments[4], Argument { name: "home".into(), value: Value::Null });
+        assert_eq!(
+            f.arguments[3],
+            Argument {
+                name: "active".into(),
+                value: Value::Boolean(true)
+            }
+        );
+        assert_eq!(
+            f.arguments[4],
+            Argument {
+                name: "home".into(),
+                value: Value::Null
+            }
+        );
         assert_eq!(
             f.arguments[5],
-            Argument { name: "ep".into(), value: Value::Enum("JEDI".into()) }
+            Argument {
+                name: "ep".into(),
+                value: Value::Enum("JEDI".into())
+            }
         );
     }
 
@@ -628,7 +675,13 @@ mod tests {
         assert_eq!(op.name.as_deref(), Some("LikeStory"));
         let f = as_field(&op.selection_set.selections[0]);
         assert_eq!(f.name, "like");
-        assert_eq!(f.arguments[0], Argument { name: "storyID".into(), value: Value::Int(12345) });
+        assert_eq!(
+            f.arguments[0],
+            Argument {
+                name: "storyID".into(),
+                value: Value::Int(12345)
+            }
+        );
     }
 
     // --- v0.2.0: 変数定義 ---
@@ -642,13 +695,19 @@ mod tests {
         let op = &doc.operations[0];
         assert_eq!(op.variable_definitions.len(), 2);
         assert_eq!(op.variable_definitions[0].name, "episode");
-        assert_eq!(op.variable_definitions[0].var_type, Type::Named("Episode".into()));
+        assert_eq!(
+            op.variable_definitions[0].var_type,
+            Type::Named("Episode".into())
+        );
         assert_eq!(op.variable_definitions[0].default_value, None);
         assert_eq!(
             op.variable_definitions[1].var_type,
             Type::NonNull(Box::new(Type::Named("Boolean".into())))
         );
-        assert_eq!(op.variable_definitions[1].default_value, Some(Value::Boolean(true)));
+        assert_eq!(
+            op.variable_definitions[1].default_value,
+            Some(Value::Boolean(true))
+        );
 
         let hero = as_field(&op.selection_set.selections[0]);
         assert_eq!(hero.arguments[0].value, Value::Variable("episode".into()));
@@ -755,7 +814,10 @@ mod tests {
         assert_eq!(name_field.directives[0].name, "skip");
         assert_eq!(
             name_field.directives[0].arguments[0],
-            Argument { name: "if".into(), value: Value::Variable("skipName".into()) }
+            Argument {
+                name: "if".into(),
+                value: Value::Variable("skipName".into())
+            }
         );
     }
 }

@@ -26,11 +26,13 @@
 //!   コメント参照。
 //!
 //! ## 未着手(次段階)
-//! - subscription、スキーマ定義言語(SDL)のパーサー。
+//! - スキーマ定義言語(SDL)のパーサー。subscription の構文は RGraphQL 経由で対応。
 //! - 実行エンジン(resolver・execution。`validation`は本バージョンで
 //!   一部着手済み)。
 //! - `poem`フィーチャの本実装(現状はアダプタ層のスタブと設計メモのみ)。
 
+mod api;
+pub use api::{RGraphQL, RGraphQLError};
 pub mod ast;
 pub mod lexer;
 pub mod parser;
