@@ -26,6 +26,9 @@ impl std::fmt::Display for RGraphQLError {
 impl std::error::Error for RGraphQLError {}
 
 impl RGraphQL {
+    pub fn tokenize_into<S: crate::TokenSink>(source: &str, sink: &mut S) -> Result<(), LexError> {
+        crate::rgraphql_tokenize_into(source, sink)
+    }
     pub fn tokenize(source: &str) -> Result<Vec<Token>, LexError> {
         tokenize(source)
     }

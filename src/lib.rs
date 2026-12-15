@@ -50,3 +50,9 @@ pub use lexer::{tokenize, tokenize_into, LexError};
 pub use parser::{parse, ParseError};
 pub use token::{CollectingSink, Token, TokenKind, TokenSink};
 pub use validation::{validate, ValidationError, ValidationErrorKind};
+
+pub use lexer::{rgraphql_tokenize, rgraphql_tokenize_into};
+pub use parser::rgraphql_parse;
+#[cfg(feature = "poem")]
+pub use poem_adapter::RGraphQLRequest;
+pub use validation::rgraphql_validate;

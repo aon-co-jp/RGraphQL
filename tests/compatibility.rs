@@ -9,6 +9,15 @@ fn old_functions_and_facade_agree() {
         "query Info($visible: Boolean!) { alias: title @include(if: $visible) }",
     ] {
         let legacy = rgraphql::parse(input).unwrap();
+        assert_eq!(legacy, rgraphql::rgraphql_parse(input).unwrap());
+        assert_eq!(
+            rgraphql::rgraphql_validate(&legacy),
+            rgraphql::validate(&legacy)
+        );
+        assert_eq!(
+            rgraphql::rgraphql_tokenize(input).unwrap(),
+            RGraphQL::tokenize(input).unwrap()
+        );
         assert_eq!(
             rgraphql::tokenize(input).unwrap(),
             RGraphQL::tokenize(input).unwrap()

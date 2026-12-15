@@ -1,8 +1,8 @@
 # RGraphQL
 
-Rust の公開入口は `rgraphql::RGraphQL` です。GitHub の名前は `RS-GraphQL` のままです。従来の関数と `GraphQLRequest` は維持し、Poem 用の型名は `RGraphQLRequest` に統一しました。
+Rust の公開入口は `rgraphql::RGraphQL` です。GitHub は `aon-co-jp/RGraphQL` です。従来の関数と `GraphQLRequest` は維持し、Poem 用の型名は `RGraphQLRequest` に統一しました。
 
-Use `rgraphql::RGraphQL`. The repository remains `RS-GraphQL`. Existing functions and the `GraphQLRequest` alias remain available. The canonical Poem request type is `RGraphQLRequest`.
+Use `rgraphql::RGraphQL`. The repository is `aon-co-jp/RGraphQL`. Existing functions and the `GraphQLRequest` alias remain available. The canonical Poem request type is `RGraphQLRequest`.
 
 ```rust
 use rgraphql::RGraphQL;

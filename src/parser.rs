@@ -511,7 +511,7 @@ impl Parser {
 }
 
 /// GraphQLクエリドキュメント文字列をパースしてASTを返す。
-pub fn parse(input: &str) -> Result<Document, ParseError> {
+pub fn rgraphql_parse(input: &str) -> Result<Document, ParseError> {
     let tokens = tokenize(input)?;
     parse_document_tokens(tokens, false)
 }
@@ -524,6 +524,8 @@ pub(crate) fn parse_document_tokens(
     parser.subscriptions = subscriptions;
     parser.parse_document()
 }
+
+pub use rgraphql_parse as parse;
 
 #[cfg(test)]
 mod tests {
