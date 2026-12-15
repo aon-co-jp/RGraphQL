@@ -431,7 +431,7 @@ fn dedent_block_string(raw: &str) -> String {
 
 /// 入力全体をトークナイズし、生成したトークンを都度`sink`へ渡す。
 /// 最後に必ず`Token::Eof`を1回発行する。
-pub fn tokenize_into<S: TokenSink>(input: &str, sink: &mut S) -> Result<(), LexError> {
+pub fn rgraphql_tokenize_into<S: TokenSink>(input: &str, sink: &mut S) -> Result<(), LexError> {
     let mut lexer = Lexer::new(input);
     loop {
         let token = lexer.next_token()?;
@@ -444,12 +444,15 @@ pub fn tokenize_into<S: TokenSink>(input: &str, sink: &mut S) -> Result<(), LexE
 }
 
 /// 入力全体をトークナイズし、`Eof`込みのトークン列を返す便利関数。
-pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError> {
+pub fn rgraphql_tokenize(input: &str) -> Result<Vec<Token>, LexError> {
     use crate::token::CollectingSink;
     let mut sink = CollectingSink::default();
     tokenize_into(input, &mut sink)?;
     Ok(sink.tokens)
 }
+
+pub use rgraphql_tokenize as tokenize;
+pub use rgraphql_tokenize_into as tokenize_into;
 
 #[cfg(test)]
 mod tests {

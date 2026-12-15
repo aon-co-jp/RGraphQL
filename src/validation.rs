@@ -115,7 +115,7 @@ impl std::error::Error for ValidationError {}
 /// (最初の1件で打ち切らない — 実際のGraphQLツールと同じく複数の
 /// 独立した検証エラーを同時に報告する)。空のベクタは「検証を通過した」
 /// ことを意味する。
-pub fn validate(document: &Document) -> Vec<ValidationError> {
+pub fn rgraphql_validate(document: &Document) -> Vec<ValidationError> {
     let mut errors = Vec::new();
     let fragments: HashMap<&str, &FragmentDefinition> = document
         .fragments
@@ -525,6 +525,8 @@ fn check_selection_set_merging(set: &SelectionSet, errors: &mut Vec<ValidationEr
         }
     }
 }
+
+pub use rgraphql_validate as validate;
 
 #[cfg(test)]
 mod tests {
