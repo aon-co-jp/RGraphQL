@@ -318,9 +318,8 @@ fn validate_operations(document: &Document, errors: &mut Vec<ValidationError>) {
             if op.name.is_none() {
                 errors.push(ValidationError {
                     kind: ValidationErrorKind::LoneAnonymousOperation,
-                    message:
-                        "無名操作は、文書内に他の操作が存在しない場合に限り許可されます"
-                            .to_string(),
+                    message: "無名操作は、文書内に他の操作が存在しない場合に限り許可されます"
+                        .to_string(),
                 });
             }
         }
@@ -792,7 +791,12 @@ mod tests {
             }
             "#,
         );
-        assert_eq!(errors, Vec::new(), "妥当なドキュメントでエラーが検出されました: {:?}", errors);
+        assert_eq!(
+            errors,
+            Vec::new(),
+            "妥当なドキュメントでエラーが検出されました: {:?}",
+            errors
+        );
     }
 
     #[test]
@@ -820,7 +824,12 @@ mod tests {
             }
             "#,
         );
-        assert_eq!(errors, Vec::new(), "妥当なドキュメントでエラーが検出されました: {:?}", errors);
+        assert_eq!(
+            errors,
+            Vec::new(),
+            "妥当なドキュメントでエラーが検出されました: {:?}",
+            errors
+        );
     }
 
     #[test]
@@ -842,6 +851,11 @@ mod tests {
             }
             "#,
         );
-        assert_eq!(errors, Vec::new(), "妥当なドキュメントでエラーが検出されました: {:?}", errors);
+        assert_eq!(
+            errors,
+            Vec::new(),
+            "妥当なドキュメントでエラーが検出されました: {:?}",
+            errors
+        );
     }
 }

@@ -24,18 +24,21 @@
 //!   `RJSON`クレートへ委譲する余地がある。
 
 use crate::ast::Document;
-use crate::parser::{parse, ParseError};
+use crate::{ParseError, RGraphQL};
 
 /// GraphQL over HTTP のリクエストボディ相当(最小形)。
-/// 次段階でPoemのエクストラクタ(`Json<GraphQLRequest>`)に対応させる。
+/// 次段階でPoemのエクストラクタ(`Json<RGraphQLRequest>`)に対応させる。
 #[derive(Debug, Clone)]
-pub struct GraphQLRequest {
+pub struct RGraphQLRequest {
     pub query: String,
     /// 実行する操作名(複数操作を含むドキュメントで使用)。v0.1.0では未使用。
     pub operation_name: Option<String>,
 }
 
-impl GraphQLRequest {
+/// Compatibility name for existing clients.
+pub use RGraphQLRequest as GraphQLRequest;
+
+impl RGraphQLRequest {
     pub fn new(query: impl Into<String>) -> Self {
         Self {
             query: query.into(),
@@ -46,7 +49,7 @@ impl GraphQLRequest {
     /// フレームワーク非依存の入口。現状はクエリをパースしてASTを返すのみ
     /// (実行エンジンは次段階)。Poemハンドラはこれを呼び出す薄い層になる。
     pub fn parse_query(&self) -> Result<Document, ParseError> {
-        parse(&self.query)
+        RGraphQL::parse(&self.query)
     }
 }
 
@@ -56,8 +59,8 @@ mod tests {
 
     #[test]
     fn adapter_stub_parses_query_without_poem_dependency() {
-        let req = GraphQLRequest::new("{ hero { name } }");
-        let doc = req.parse_query().unwrap();
+        let rgraphql_request = RGraphQLRequest::new("{ hero { name } }");
+        let doc = rgraphql_request.parse_query().unwrap();
         assert_eq!(doc.operations.len(), 1);
     }
 }

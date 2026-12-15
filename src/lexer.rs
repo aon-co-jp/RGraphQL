@@ -133,7 +133,8 @@ impl Lexer {
 
     /// `...` スプレッド。ドット1個・2個は不正。
     fn lex_spread(&mut self, start: usize) -> Result<Token, LexError> {
-        if self.peek() == Some('.') && self.peek_at(1) == Some('.') && self.peek_at(2) == Some('.') {
+        if self.peek() == Some('.') && self.peek_at(1) == Some('.') && self.peek_at(2) == Some('.')
+        {
             self.pos += 3;
             Ok(Token::new(TokenKind::Spread, start))
         } else {
@@ -261,7 +262,8 @@ impl Lexer {
     /// 文字列リテラル(通常・ブロック両方)。
     fn lex_string(&mut self, start: usize) -> Result<Token, LexError> {
         // ブロック文字列 `"""` か通常文字列 `"` かを判定。
-        if self.peek() == Some('"') && self.peek_at(1) == Some('"') && self.peek_at(2) == Some('"') {
+        if self.peek() == Some('"') && self.peek_at(1) == Some('"') && self.peek_at(2) == Some('"')
+        {
             self.pos += 3;
             self.lex_block_string(start)
         } else {
@@ -351,10 +353,7 @@ impl Lexer {
                 && self.peek_at(2) == Some('"')
             {
                 self.pos += 3;
-                return Ok(Token::new(
-                    TokenKind::Str(dedent_block_string(&raw)),
-                    start,
-                ));
+                return Ok(Token::new(TokenKind::Str(dedent_block_string(&raw)), start));
             }
             let c = match self.bump() {
                 None => {
@@ -457,7 +456,11 @@ mod tests {
     use super::*;
 
     fn kinds(input: &str) -> Vec<TokenKind> {
-        tokenize(input).unwrap().into_iter().map(|t| t.kind).collect()
+        tokenize(input)
+            .unwrap()
+            .into_iter()
+            .map(|t| t.kind)
+            .collect()
     }
 
     #[test]
@@ -530,7 +533,10 @@ mod tests {
         let ks = kinds(r#""hello\n\"world\"A""#);
         assert_eq!(
             ks,
-            vec![TokenKind::Str("hello\n\"world\"A".to_string()), TokenKind::Eof]
+            vec![
+                TokenKind::Str("hello\n\"world\"A".to_string()),
+                TokenKind::Eof
+            ]
         );
     }
 
